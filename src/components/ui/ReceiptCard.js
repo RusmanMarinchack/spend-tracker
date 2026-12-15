@@ -146,6 +146,15 @@ export default function ReceiptCard({
               strokeWidth={1}
               strokeLinejoin="round"
             />
+            <Line
+              x1={30}
+              y1={96}
+              x2={320}
+              y2={96}
+              stroke={palette.summaryLine ?? palette.accent}
+              strokeWidth={1}
+              strokeDasharray="4 3"
+            />
           </Svg>
         </View>
       ) : (
@@ -176,21 +185,21 @@ export default function ReceiptCard({
       )}
       <Text style={styles.receiptCaption}>{caption}</Text>
       <View style={styles.perforation}>
-        <View pointerEvents="none" style={styles.perforationLine}>
-          <Svg width="100%" height={2}>
-            <Line
-              x1={0}
-              y1={1}
-              x2="100%"
-              y2={1}
-              stroke={palette.summaryLine ?? palette.accent}
-              strokeWidth={1}
-              strokeDasharray={palette.summaryEnd ? "4 3" : "5 4"}
-            />
-          </Svg>
-        </View>
         {!palette.summaryEnd && (
           <>
+            <View pointerEvents="none" style={styles.perforationLine}>
+              <Svg width="100%" height={2}>
+                <Line
+                  x1={0}
+                  y1={1}
+                  x2="100%"
+                  y2={1}
+                  stroke={palette.summaryLine ?? palette.accent}
+                  strokeWidth={1}
+                  strokeDasharray="5 4"
+                />
+              </Svg>
+            </View>
             <View style={[styles.cutout, styles.leftCutout]} />
             <View style={[styles.cutout, styles.rightCutout]} />
           </>
@@ -260,7 +269,7 @@ function createStyles(palette, fontsLoaded, isSelectable) {
       justifyContent: 'center',
     },
     perforationLine: {
-      marginHorizontal: palette.summaryEnd ? 31 : spacing.lg,
+      marginHorizontal: spacing.lg,
     },
     cutout: {
       position: 'absolute',
@@ -272,7 +281,15 @@ function createStyles(palette, fontsLoaded, isSelectable) {
     },
     leftCutout: { left: -spacing.md / 2 },
     rightCutout: { right: -spacing.md / 2 },
-    amount: { ...typography.amount, ...bold, fontSize: palette.summaryEnd ? 66 : 48, lineHeight: palette.summaryEnd ? 74 : 58, color: palette.summaryAmount },
+    amount: {
+      ...typography.amount,
+      ...bold,
+      alignSelf: 'stretch',
+      textAlign: 'center',
+      fontSize: palette.summaryEnd ? 66 : 48,
+      lineHeight: palette.summaryEnd ? 74 : 58,
+      color: palette.summaryAmount,
+    },
     receiptHoles: {
       position: 'absolute',
       bottom: -spacing.xs,

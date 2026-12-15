@@ -2,8 +2,8 @@ import { NotoSans_400Regular, NotoSans_700Bold } from '@expo-google-fonts/noto-s
 import { useFonts } from 'expo-font';
 import { Link, Redirect, router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import Button from '../../components/ui/Button';
@@ -12,7 +12,7 @@ import PurchaseCard from '../../components/ui/PurchaseCard';
 import ReceiptCard from '../../components/ui/ReceiptCard';
 import { months } from '../../features/expenses/purchases';
 import { useOnboarding } from '../../features/onboarding/OnboardingState';
-import BackgroundWaves from '../../components/ui/BackgroundWaves';
+import useReduceMotion from '../../hooks/useReduceMotion';
 import { useAppTheme } from '../../theme/AppTheme';
 import { colors, radius, size, spacing, typography } from '../../theme/tokens';
 
@@ -32,7 +32,7 @@ function OverviewScreen() {
   const [fontsLoaded] = useFonts({ NotoSans_400Regular, NotoSans_700Bold });
   const { theme, setTheme, palette } = useAppTheme();
   const [transitionColor, setTransitionColor] = useState(null);
-  const [reduceMotion, setReduceMotion] = useState(true);
+  const reduceMotion = useReduceMotion();
   const [transitionOpacity] = useState(() => new Animated.Value(0));
   const { month: selectedMonth } = useLocalSearchParams();
   const showDecember = selectedMonth !== '2026-11';
@@ -40,23 +40,11 @@ function OverviewScreen() {
   const month = showDecember ? '2026-12' : '2026-11';
   const { title: monthTitle, purchases } = months[month];
 
-  function openHistory() {
+  const openHistory = useCallback(() => {
     router.navigate({ pathname: '/history', params: { month } });
-  }
+  }, [month]);
 
-  useEffect(() => {
-    let active = true;
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
-    AccessibilityInfo.isReduceMotionEnabled().then((enabled) => {
-      if (active) setReduceMotion(enabled);
-    }).catch(() => {});
-
-    return () => {
-      active = false;
-      subscription.remove();
-      transitionOpacity.stopAnimation();
-    };
-  }, [transitionOpacity]);
+  useEffect(() => () => transitionOpacity.stopAnimation(), [transitionOpacity]);
 
   function toggleTheme() {
     const nextTheme = theme === 'light' ? 'dark' : 'light';
@@ -108,7 +96,6 @@ function OverviewScreen() {
         </View>
 
         <ReceiptCard
-          backdrop={<BackgroundWaves palette={palette} behindReceipt />}
           title={monthTitle}
           caption="Витрати за місяць"
           amount={showDecember ? '8 420 ₴' : '0 ₴'}

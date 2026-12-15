@@ -1,13 +1,13 @@
-import { StyleSheet, View } from 'react-native';
+import { Animated, StyleSheet } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import { spacing } from '../../theme/tokens';
 
-export default function BackgroundWaves({ palette, behindReceipt = false }) {
+export default function BackgroundWaves({ palette, behindReceipt = false, style }) {
   const dark = 'backgroundLowerGlow' in palette;
   const waveColor = dark ? palette.backgroundLowerGlow : palette.backgroundGlow;
   return (
-    <View pointerEvents="none" style={behindReceipt ? styles.receipt : styles.screen}>
+    <Animated.View pointerEvents="none" style={[behindReceipt ? styles.receipt : styles.screen, style]}>
       <Svg width="100%" height="100%" viewBox="0 0 390 235" preserveAspectRatio="none">
         <Defs>
           <LinearGradient id="receiptUpperWave" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -42,7 +42,7 @@ export default function BackgroundWaves({ palette, behindReceipt = false }) {
           />
         )}
       </Svg>
-    </View>
+    </Animated.View>
   );
 }
 

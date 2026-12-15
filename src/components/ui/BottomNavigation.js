@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Animated, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import OverviewIcon from './OverviewIcon';
+import useReduceMotion from '../../hooks/useReduceMotion';
 import { radius, size, spacing, typography } from '../../theme/tokens';
 
 const tabs = [
@@ -13,22 +14,10 @@ const tabs = [
 export default function BottomNavigation({ selected, palette, fontsLoaded, onOverview, onHistory }) {
   const styles = createStyles(palette, fontsLoaded);
   const [width, setWidth] = useState(0);
-  const [reduceMotion, setReduceMotion] = useState(true);
+  const reduceMotion = useReduceMotion();
   const [offset] = useState(() => new Animated.Value(0));
   const tabWidth = width / tabs.length;
   const currentPosition = selected === 'clock' ? tabWidth : 0;
-
-  useEffect(() => {
-    let active = true;
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
-    AccessibilityInfo.isReduceMotionEnabled().then((enabled) => {
-      if (active) setReduceMotion(enabled);
-    }).catch(() => {});
-    return () => {
-      active = false;
-      subscription.remove();
-    };
-  }, []);
 
   useEffect(() => {
     if (reduceMotion) {

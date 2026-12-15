@@ -3,7 +3,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import BackgroundWaves from './BackgroundWaves';
 
-export default function ScreenBackground({ palette, showWaves = true }) {
+export default function ScreenBackground({ palette, showWaves = true, wavesStyle }) {
   const lowerGlow = 'backgroundLowerGlow' in palette ? palette.backgroundLowerGlow : null;
 
   return (
@@ -18,7 +18,7 @@ export default function ScreenBackground({ palette, showWaves = true }) {
         </Defs>
         <Rect width="390" height="844" fill="url(#screenBackground)" />
       </Svg>
-      {showWaves && <BackgroundWaves palette={palette} />}
+      {showWaves && <BackgroundWaves palette={palette} style={wavesStyle} />}
     </View>
   );
 }
